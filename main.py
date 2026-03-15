@@ -33,7 +33,7 @@ def menu():
 
         elif opcao == "4":
             # Para remover, o usuário digita o ID (ex: 00002)
-            id_para_remover = input("Digite o ID da tarefa para remover (ex: 00001): ")
+            id_para_remover = input("Digite o ID da tarefa para remover (ex: 00002): ")
             manager.remove_task(id_para_remover)
 
         elif opcao == "5":
