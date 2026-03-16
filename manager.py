@@ -16,6 +16,9 @@ class TaskManager():
                 return []
         return []
     
+    def return_menu(self):
+        input("\nPressione ENTER para voltar ao menu...")
+    
     def save(self):
         with open(self.document, "w", encoding="utf-8") as arq:
             json.dump(self.task_list, arq, indent=4, ensure_ascii=False)   
@@ -33,18 +36,25 @@ class TaskManager():
         print(f"Tarefa '{title}' salva com sucesso!")
 
     def remove_task(self, id_for_remove):
-        """Remove pelo ID e reajusta todos os outros IDs"""
-        # Filtra a lista mantendo apenas quem NÃO tem o ID digitado
-        nova_lista = [t for t in self.task_list if t["ID"] != id_for_remove]
-        
-        if len(nova_lista) == len(self.task_list):
-            print("ID não encontrado!")
-            return
-
-        self.task_list = nova_lista
-        self.reorder_ids() # Puxa os IDs "para cima" para tapar o buraco
-        self.save()
-        print(f"Tarefa {id_for_remove} removida e IDs reorganizados!")
+        try:
+            # Verifica se a lista não está vazia antes de começar
+            if not self.task_list:
+                print("A lista de tarefas está vazia!")
+                return
+            # Filtra a lista
+            nova_lista = [t for t in self.task_list if int(t["ID"]) != int(id_for_remove)]
+            if len(nova_lista) == len(self.task_list):
+                print(f"ID {id_for_remove} não encontrado!")
+                return
+            self.task_list = nova_lista
+            self.reorder_ids() 
+            self.save() # Se o arquivo estiver aberto/travado, o 'except' captura
+            print(f"Tarefa {id_for_remove} removida e IDs reorganizados!")
+            self.return_menu()
+        except ValueError:
+            print("Erro: O ID enviado para a remoção é inválido (deve ser um número).")
+        except Exception as e:
+            print(f"Ocorreu um erro ao remover: {e}")
 
     def list_task(self):
         os.system("clear")
@@ -66,35 +76,50 @@ class TaskManager():
         """ Função que exibe uma listagem das tarefas cadastrados no arquivo json e
         pede ao usuário para digitar o código da tarefa que quer concluir"""
         self.list_task()
-        id_task = input("Digite o ID da tarefa para concluir (ex: 00001):")
+        try: 
+            id_task = int(input("Digite o ID da tarefa para concluir (ex: 00001):"))
+        except ValueError:
+            print("Digite apenas números!")
+            self.return_menu()
+            return
         for task in self.task_list:
             if int(task["ID"]) == int(id_task):
                 task["Status"] = "Concluida"
                 break
         self.save()
         print(f"Tarefa {id_task} concluída com sucesso!")
-        input("\nPressione ENTER para confirmar...")
+        input("\nPressione ENTER para confirmar")
         os.system("clear")
         self.list_task()
-        input("\nPressione ENTER para voltar ao menu...")
+        self.return_menu()
 
     def locate_task(self):
-        os.system("clear")
-        title_task = input("Digite o título para localizar(ex: Ir ao Mercado):").strip().lower()
-        found = False
-        print(f"{'ID':<5} | {'TÍTULO':<30} | {'DESCRIÇÂO': <100} | {'STATUS':<12}") # Cabeçalho alinhado
-        print("-" * 45)
-        for task in self.task_list:
-            if title_task in task["Title"].lower():
-                iid = task.get("ID")
-                title = task.get("Title")
-                desc = task.get("Desc")
-                status = task.get("Status")
-                print(f"{iid:<5} | {title:<30} | {desc:<100} | {status:<12}\n")
-                found = True
-        if not found:
-            print("\nNenhuma tarefa encontrada com este título.")
-        input("\nPressione ENTER para voltar ao menu...")
+        try:
+            os.system("clear")
+            title_task = input("Digite o título para localizar(ex: Ir ao Mercado):").strip().lower()
+
+            if not title_task:
+                print("O título não pode está vazio!")
+                return
+            found = False
+            print(f"{'ID':<5} | {'TÍTULO':<30} | {'DESCRIÇÂO': <100} | {'STATUS':<12}") # Cabeçalho alinhado
+            print("-" * 45)
+            for task in self.task_list:
+                if title_task in task["Title"].lower():
+                    iid = task.get("ID")
+                    title = task.get("Title")
+                    desc = task.get("Desc")
+                    status = task.get("Status")
+                    print(f"{iid:<5} | {title:<30} | {desc:<100} | {status:<12}\n")
+                    found = True
+            if not found:
+                print("\nNenhuma tarefa encontrada com este título.")
+        except KeyboardInterrupt:
+            print("\nBusca cancelada pelo usuário.")
+        except Exception as e:
+            print(f"Ocorreu um erro inesperado: {e}")
+        finally:
+            self.return_menu()
 
     def task_in_order(self):
         os.system("clear")
@@ -111,4 +136,4 @@ class TaskManager():
             desc = task.get("Desc")
             status = task.get("Status")
             print(f"{iid:<5} | {title:<30} | {desc:<100} | {status:<12}")
-        input("\nPressione ENTER para voltar ao menu...")
+        self.return_menu()

@@ -26,15 +26,20 @@ def menu():
 
         elif opcao == "2":
             manager.list_task()
-            input("\nPressione ENTER para voltar ao menu...")
+            manager.return_menu()
 
         elif opcao == "3":
             manager.conclude_task()
 
         elif opcao == "4":
             # Para remover, o usuário digita o ID (ex: 00002)
-            id_para_remover = input("Digite o ID da tarefa para remover (ex: 00002): ")
-            manager.remove_task(id_para_remover)
+            try:
+                manager.list_task()
+                id_for_remove = int(input("Digite o ID para remover: "))
+                manager.remove_task(id_for_remove) # Passa o ID já validado
+            except ValueError:
+                print("Erro: Você precisa digitar um número de ID válido!")
+                manager.return_menu()
 
         elif opcao == "5":
             manager.locate_task()
