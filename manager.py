@@ -1,5 +1,6 @@
 import json
 import os
+from datetime import datetime
 from task import Task
 
 class TaskManager():
@@ -27,9 +28,9 @@ class TaskManager():
         for index, task in enumerate(self.task_list, start=1):
             task["ID"] = str(index).zfill(5)
 
-    def new_task(self, title, desc, status="Pendente"):
+    def new_task(self, title, desc, created_at = datetime.now().strftime("%d/%m/%Y %H:%M"), status = "Pendente"):
         """Cria um objeto Task, converte em dict e salva na lista"""
-        new_t = Task(None, title, desc, status)  
+        new_t = Task(None, title, desc, created_at, status)  
         self.task_list.append(new_t.to_dict())
         self.reorder_ids()
         self.save()
@@ -62,14 +63,15 @@ class TaskManager():
         if not self.task_list:
             print("Nenhuma tarefa cadastrada!")
             return
-        print(f"{'ID':<5} | {'TÍTULO':<30} | {'DESCRIÇÂO': <100} | {'STATUS':<12}") # Cabeçalho alinhado
+        print(f"{'ID':<5} | {'TÍTULO':<30} | {'DESCRIÇÂO': <100} | {'CREATED AT':<20} | {'STATUS':<12}") # Cabeçalho alinhado
         print("-" * 45)
         for task in self.task_list:
             iid = task.get("ID")
             title = task.get("Title")
             desc = task.get("Desc")
+            created_at = task.get("Created at")
             status = task.get("Status")
-            print(f"{iid:<5} | {title:<30} | {desc:<100} | {status:<12}")
+            print(f"{iid:<5} | {title:<30} | {desc:<100} | {created_at:<20} | {status:<12}")
 
     def conclude_task(self):
         os.system("clear")
@@ -102,15 +104,16 @@ class TaskManager():
                 print("O título não pode está vazio!")
                 return
             found = False
-            print(f"{'ID':<5} | {'TÍTULO':<30} | {'DESCRIÇÂO': <100} | {'STATUS':<12}") # Cabeçalho alinhado
+            print(f"{'ID':<5} | {'TÍTULO':<30} | {'DESCRIÇÂO': <100} | {'CREATED AT':<20} | {'STATUS':<12}") # Cabeçalho alinhado
             print("-" * 45)
             for task in self.task_list:
                 if title_task in task["Title"].lower():
                     iid = task.get("ID")
                     title = task.get("Title")
                     desc = task.get("Desc")
+                    created_at = task.get("Created at")
                     status = task.get("Status")
-                    print(f"{iid:<5} | {title:<30} | {desc:<100} | {status:<12}\n")
+                    print(f"{iid:<5} | {title:<30} | {desc:<100} | {created_at:<20} | {status:<12}")
                     found = True
             if not found:
                 print("\nNenhuma tarefa encontrada com este título.")
@@ -127,13 +130,14 @@ class TaskManager():
         if not self.task_list:
             print("Nenhuma tarefa cadastrada!")
             return
-        print(f"{'ID':<5} | {'TÍTULO':<30} | {'DESCRIÇÂO': <100} | {'STATUS':<12}") # Cabeçalho alinhado
+        print(f"{'ID':<5} | {'TÍTULO':<30} | {'DESCRIÇÂO': <100} | {'CREATED AT':<20} | {'STATUS':<12}") # Cabeçalho alinhado
         print("-" * 45)
         self.task_list.sort(key=lambda task: task["Status"])
         for task in self.task_list:
             iid = task.get("ID")
             title = task.get("Title")
             desc = task.get("Desc")
+            created_at = task.get("Created at")
             status = task.get("Status")
-            print(f"{iid:<5} | {title:<30} | {desc:<100} | {status:<12}")
+            print(f"{iid:<5} | {title:<30} | {desc:<100} | {created_at:<20} | {status:<12}")
         self.return_menu()
